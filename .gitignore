@@ -5,6 +5,7 @@
 # 本地草稿与临时文件
 /.scratch/
 /.docs/screenshots/*
+/docs/CHANGELOG.md
 *.rs.bk
 *.profraw
 *.profdata

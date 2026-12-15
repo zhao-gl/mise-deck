@@ -1,6 +1,6 @@
 [package]
 name = "mise-deck"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 description = "A native desktop workbench for managing local mise toolchains, built with Rust, GPUI and GPUI Kit."
 license = "MIT"
