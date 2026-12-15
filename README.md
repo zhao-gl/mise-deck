@@ -139,10 +139,39 @@ cargo build --release
 
 - **品牌图标带入调色刀**：`app-icon-24…72.png` 由 `app-icon-small-knife.svg` 按 4× 渲染 + 盒式降采样重制，标题栏品牌块显示带刀的图标；标题栏底边不再走全局 border（`title_bar_border` 置透明），左品牌块单独用 1px `SIDEBAR_BORDER`（`0x121A17`）暗柔线。
 - **工具页**：移除「安装其他版本」卡片（含手动版本输入框与安装按钮）及对应的 `manual_version_input` / `can_install_manual` 参数。
-- **配置页代码块固定高度**：`CONFIG_CODE_BLOCK_HEIGHT = 241px`（配置来源 116 + 间距 14 + 生效中的设置 111），内部 `config-code-scroll` `flex_1` 滚动。
+- **配置页代码块固定高度**：`CONFIG_CODE_BLOCK_HEIGHT = 374px`（配置来源 180 + 间距 14 + 生效中的设置 180），内部 `config-code-scroll` `flex_1` 滚动。
 - **诊断页代码块固定高度**：`DOCTOR_CONSOLE_HEIGHT = 725px`（系统信息 386 + 间距 14 + 常用维护命令 325），内部 `doctor-console-scroll` `flex_1` 滚动；问题 / 提醒仍在下方。
 - **概览页头**：改用 `page_header("概览", "12月15日 · 周二 · 更新于 HH:MM:SS", 右侧刷新/发现工具)`，与其他页面一致。
-- **主题切换修复**：切换按钮改用 GPUI Kit `icon_button`（`Button` 在 mouse down 会 `prevent_default`，避免被 TitleBar 的窗口拖动监听吞掉点击）；主题偏好落盘 `%LOCALAPPDATA%/mise-deck/theme.txt`，启动时 `load_theme_preference()` 恢复。
+- **主题切换修复**：切换按钮使用 GPUI Kit `Button`（`ghost`，24px）；主题偏好落盘 `%LOCALAPPDATA%/mise-deck/theme.txt`，启动时 `load_theme_preference()` 恢复。
+
+### 第十轮：细节收尾
+
+- **左上分割线**：品牌块底部用 `h(TITLEBAR_HEIGHT + 1px)` 覆盖 TitleBar 内容区底部露出的画布底色，1px `SIDEBAR_BORDER` 暗柔线不再有白色断缝。
+- **主题切换**：`Button::new("theme-toggle").ghost()` 缩到 24px；加 `on_mouse_down` 的 `window.prevent_default() + cx.stop_propagation()`，阻止 TitleBar 窗口拖动监听吞掉点击（PostMessage 按下+移动+松开验证可切换）。
+- **去掉标题栏更新时间**：`render_titlebar` 里的 clock + `更新于 …` 整个删除。
+- **去掉概览卡片 M 水印**：删除 hero 右下角 184px `m` 字形装饰。
+- **配置页再加高**：右侧两张卡固定 180px，`CONFIG_CODE_BLOCK_HEIGHT = 374px`（再增 100px）；**滚动条**：`config-code-scroll` / `doctor-console-scroll` 改用 `overflow_y_scrollbar()`，并 `theme.scrollbar_mode = ScrollbarMode::Always` 常显；滚轮实测可滚动。
+- **诊断溢出提示**：问题 / 提醒的省略提示从「见下方完整输出」改为「… 另有 N 行，见上方 mise doctor 完整输出」（完整输出已移到它们上方）。
+
+### 第十一轮：亮色诊断代码块、分割线与暗色 hover
+
+- **亮色诊断代码块**：滚动条轨道 `theme.scrollbar` 改为透明（代码块是深色底，亮色主题下原白色轨道成一条亮带）；`scrollbar_thumb` 保持浅色可见。
+- **左侧分割线**：`SIDEBAR_BORDER` 从 `0x121A17` 调回 `0x1B2722`，比上一版稍明显。
+- **暗色 hover**：新增 `theme::hover_surface()`（暗色 0x263B32 / 亮色 SURFACE_SUNK）；概览卡片 hover、添加工具卡 hover 按主题切换暗色底与边框；`list_hover` / `table_hover` / `button_hover` 暗色值提亮到 0x263B32，`accent` 暗色提亮到 0x1E3D32（ghost 按钮 hover 更明显）；医生页 copy 按钮、版本库版本行 hover 改用 `hover_surface()`。
+
+### 第十二轮：升级取消、加载图标与诊断代码块
+
+- **升级可取消**：`Operation::Upgrade` 与 `Install` 一样走可取消等待循环（80ms 轮询 `CANCEL_REQUESTED`）；进度胶囊按钮文案按任务显示「取消升级 / 取消安装」，取消提示统一为「已取消」。
+- **加载页图标**：首次读取 mise 的 loading 页由「m」字块改为 `gpui::img("app-icon-72.png")`，使用应用图标。
+- **诊断代码块顶部**：最终改为给终端 header 加 `rounded_tl/rounded_tr(18px)`（原来方角叠在圆角外，像顶部重复渲染）；滚动区保持 `overflow_y_scrollbar()`（Scrollable），鼠标滚轮正常。
+- **暗色 hover 继续打磨**：沿用 `hover_surface` / 主题 hover token；本轮延续上一轮的暗色 hover 颜色并补充滚动条与 hover 底色一致性。
+
+### 第十三轮：加载图标、暗色亮度与滚动回归
+
+- **加载页图标放大**：首次读取 mise 的 loading 页改用 `app-icon.png` 的 96px 图标（原 64px 任偏小）。
+- **暗色太亮**：暗色 `theme.primary` 从 lime 改为低亮度墨绿 0x264438（hover 0x305849 / active 0x1E382E / fg 0xF2FAF6），右上角主按钮不再刺眼；`theme::ink()` 恢复固定深墨（busy pill 暗色不再变亮白）。
+- **滚动回归**：回退到 `overflow_y_scrollbar()`（上一轮 ScrollHandle 方案滚轮不滚）。
+- **顶部重影**：终端 header 补 `rounded_tl/tr(18px)`。
 
 ## 它是如何操作 mise 的
 
@@ -248,7 +277,7 @@ GPUI Kit 重构后的真实桌面交互验证（Windows 11 x64，mise 2026.11.13
 ## 已知限制
 
 - 仅管理全局配置与已安装工具；暂不支持编辑项目级 `mise.toml` 或 trust 管理。
-- 安装任务可在右下角进度胶囊点击「取消安装」中止（`taskkill /T /F` 结束 mise 进程树并刷新状态）；升级、卸载 / `mise unuse` 触发的 prune 等其它长任务仍不能中途取消，只能等待完成、失败或 5 分钟超时；进度为不确定态胶囊，不展示实时下载百分比。
+- 安装任务可在右下角进度胶囊点击「取消安装」中止，升级可点击「取消升级」中止（`taskkill /T /F` 结束 mise 进程树并刷新状态）；卸载 / `mise unuse` 触发的 prune 等其它长任务仍不能中途取消，只能等待完成、失败或 5 分钟超时；进度为不确定态胶囊，不展示实时下载百分比。
 - `mise ls-remote` 的耗时取决于网络与后端；Python 等工具首次查询可能接近 40 秒，界面会保持加载态，可随时改选其他工具（旧请求结果会被丢弃）。
 - 配置页为只读预览，编辑需借助系统编辑器保存后点击刷新。
 - 依赖 `gpui-kit 1.0.0` / `gpui-component 1.0.0` 的 1.x API；后续升级需重新核对主题字段与组件接口。

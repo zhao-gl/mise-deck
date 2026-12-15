@@ -394,12 +394,24 @@ impl AppView {
             .overflow_hidden()
             .border_1()
             .border_dashed()
-            .border_color(rgb(0xD3CCBD))
-            .bg(theme::alpha(0xFFFFFF, 0.32))
+            .border_color(if theme::is_dark() {
+                rgb(0x2F3B36)
+            } else {
+                rgb(0xD3CCBD)
+            })
+            .bg(theme::alpha(
+                0xFFFFFF,
+                if theme::is_dark() { 0.05 } else { 0.32 },
+            ))
             .cursor_pointer()
             .hover(|s| {
-                s.bg(theme::alpha(0xFFFFFF, 0.7))
-                    .border_color(rgb(0xA9CDB9))
+                if theme::is_dark() {
+                    s.bg(theme::alpha(0xFFFFFF, 0.09))
+                        .border_color(rgb(0x3C5B4B))
+                } else {
+                    s.bg(theme::alpha(0xFFFFFF, 0.7))
+                        .border_color(rgb(0xA9CDB9))
+                }
             })
             .flex()
             .items_center()
@@ -871,7 +883,13 @@ fn active_tool_card(
         .overflow_hidden()
         .justify_between()
         .cursor_pointer()
-        .hover(|s| s.border_color(rgb(0xA9CFBB)).bg(rgb(0xFFFEFA)))
+        .hover(|s| {
+            if theme::is_dark() {
+                s.border_color(rgb(0x3C5A4B)).bg(rgb(0x1E2C25))
+            } else {
+                s.border_color(rgb(0xA9CFBB)).bg(rgb(0xFFFEFA))
+            }
+        })
         .on_click(on_click_view(cx, move |this, cx| {
             this.open_tool(open_name.clone(), cx);
         }))

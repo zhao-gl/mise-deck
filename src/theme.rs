@@ -20,7 +20,7 @@ pub const TEXT_MUTED: u32 = 0x8C948F;
 pub const SIDEBAR: u32 = 0x0B1311;
 pub const SIDEBAR_ELEVATED: u32 = 0x121C19;
 pub const SIDEBAR_ACTIVE: u32 = 0x1C2D26;
-pub const SIDEBAR_BORDER: u32 = 0x121A17;
+pub const SIDEBAR_BORDER: u32 = 0x1B2722;
 pub const SIDEBAR_TEXT: u32 = 0xA9B7B1;
 pub const SIDEBAR_MUTED: u32 = 0x6E8079;
 
@@ -75,6 +75,15 @@ pub fn surface_alt() -> Rgba {
 pub fn surface_sunk() -> Rgba {
     rgb(pick(SURFACE_SUNK, 0x0C1210))
 }
+
+/// 小图标按钮等控件的 hover 底色：暗色下要比 surface 稍亮，避免 hover 变黑。
+pub fn hover_surface() -> Rgba {
+    if is_dark() {
+        rgb(0x263B32)
+    } else {
+        rgb(SURFACE_SUNK)
+    }
+}
 pub fn border() -> Rgba {
     rgb(pick(BORDER, 0x2A3631))
 }
@@ -87,7 +96,8 @@ pub fn hairline() -> Rgba {
     alpha(0x8C8375, if is_dark() { 0.10 } else { 0.08 })
 }
 pub fn ink() -> Rgba {
-    rgb(pick(INK, 0xE6F1EB))
+    // busy pill 等深色提示块在亮暗主题下都保持深墨底，避免暗色下变太亮。
+    rgb(INK)
 }
 pub fn text() -> Rgba {
     rgb(pick(TEXT, 0xE5ECE7))
@@ -224,6 +234,8 @@ pub fn init_kit_theme(cx: &mut gpui::App) {
         theme.radius = px(10.);
         theme.radius_lg = px(16.);
         theme.shadow = false;
+        // 代码块（配置页 / 诊断页）的滚动条要一直可见，方便发现可滚动。
+        theme.scrollbar_mode = gpui::component::scroll::ScrollbarMode::Always;
         // A focused input already gets a 1px mint border from its focused
         // style; the kit's 3px outer focus band reads far too heavy on our
         // compact warm-paper form fields, so keep just the thin tinted edge.
@@ -241,10 +253,11 @@ pub fn init_kit_theme(cx: &mut gpui::App) {
         theme.overlay = alpha(0x07110D, 0.56).into();
 
         // Primary actions: deep ink buttons on warm paper, lime on dark.
-        theme.primary = if is_dark() { h(LIME) } else { h(INK) };
-        theme.primary_hover = if is_dark() { h(0xD3FF85) } else { h(0x273B32) };
-        theme.primary_active = if is_dark() { h(0xAEE85C) } else { h(0x1B2B24) };
-        theme.primary_foreground = if is_dark() { h(0x142018) } else { h(0xFAFAF7) };
+        // 暗色下主按钮用低亮度墨绿，避免右上角按钮在暗底上太亮。
+        theme.primary = if is_dark() { h(0x264438) } else { h(INK) };
+        theme.primary_hover = if is_dark() { h(0x305849) } else { h(0x273B32) };
+        theme.primary_active = if is_dark() { h(0x1E382E) } else { h(0x1B2B24) };
+        theme.primary_foreground = if is_dark() { h(0xF2FAF6) } else { h(0xFAFAF7) };
         theme.button_primary = theme.primary;
         theme.button_primary_hover = theme.primary_hover;
         theme.button_primary_active = theme.primary_active;
@@ -256,7 +269,7 @@ pub fn init_kit_theme(cx: &mut gpui::App) {
         theme.secondary_active = h(pick(0xE7E2D6, 0x2B3933));
         theme.secondary_foreground = h(pick(TEXT, 0xE5ECE7));
         theme.button = h(pick(SURFACE, 0x151D1A));
-        theme.button_hover = h(pick(SURFACE_ALT, 0x1A2420));
+        theme.button_hover = h(pick(SURFACE_ALT, 0x263B32));
         theme.button_active = h(pick(SURFACE_SUNK, 0x0C1210));
         theme.button_foreground = h(pick(TEXT, 0xE5ECE7));
         theme.button_secondary = h(pick(SURFACE_ALT, 0x1A2420));
@@ -266,7 +279,7 @@ pub fn init_kit_theme(cx: &mut gpui::App) {
 
         theme.muted = h(pick(SURFACE_SUNK, 0x0C1210));
         theme.muted_foreground = h(pick(TEXT_MUTED, 0x7F9088));
-        theme.accent = h(pick(MINT_SOFT, 0x17332A));
+        theme.accent = h(pick(MINT_SOFT, 0x1E3D32));
         theme.accent_foreground = h(pick(MINT_DEEP, 0x6FDFAB));
 
         // Status colors. `warning` doubles as the lime hero CTA.
@@ -320,20 +333,21 @@ pub fn init_kit_theme(cx: &mut gpui::App) {
         // 标题栏外框的底边统一设为透明：左侧深色品牌块在 app.rs 里单独画
         // 暗柔色的 border_b（0x121A17），画布一侧保持干净。
         theme.title_bar_border = alpha(0x0B1311, 0.0).into();
-        theme.scrollbar = h(pick(CANVAS, 0x0F1513));
+        // 滚动条轨道透明：代码块是深色底，亮色主题下白色轨道会成一条亮带。
+        theme.scrollbar = alpha(0x000000, 0.0).into();
         theme.scrollbar_thumb = h(pick(0xD2CBBD, 0x3A4A43));
         theme.scrollbar_thumb_hover = h(pick(0xB5AD9D, 0x51635A));
 
         // Lists & tables (ListItem rows, dialogs, menus, tooltips).
         theme.colors.list = h(pick(SURFACE, 0x151D1A));
-        theme.colors.list_hover = h(pick(SURFACE_ALT, 0x1A2420));
+        theme.colors.list_hover = h(pick(SURFACE_ALT, 0x263B32));
         theme.colors.list_active = h(pick(0xEAF5EF, 0x1D332B));
         theme.colors.list_active_border = h(pick(0xC7E3D4, 0x31594A));
         theme.colors.list_even = h(pick(SURFACE_ALT, 0x1A2420));
         theme.colors.list_head = h(pick(SURFACE_ALT, 0x1A2420));
         theme.colors.list_highlight_foreground = h(pick(MINT_DEEP, 0x6FDFAB));
         theme.table = h(pick(SURFACE, 0x151D1A));
-        theme.table_hover = h(pick(SURFACE_ALT, 0x1A2420));
+        theme.table_hover = h(pick(SURFACE_ALT, 0x263B32));
         theme.table_active = h(pick(MINT_SOFT, 0x17332A));
         theme.table_active_border = h(pick(0xC7E3D4, 0x31594A));
         theme.table_even = h(pick(SURFACE_ALT, 0x1A2420));

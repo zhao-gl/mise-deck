@@ -118,10 +118,10 @@ impl AppView {
         };
 
         let line_count = config_text.lines().count();
-        // 默认固定高度加高到 350px = 配置来源 168 + 间距 14 + 生效中的设置 168，
-        // 与右侧栏等高；内容超出时由 config-code-scroll 内部滚动。
-        const CONFIG_SIDE_CARD_HEIGHT: f32 = 168.0;
-        const CONFIG_CODE_BLOCK_HEIGHT: f32 = 350.0;
+        // 默认固定高度再加高 100px：374 = 配置来源 180 + 间距 14 + 生效中的设置 180，
+        // 与右侧栏等高；代码块内容超出时通过滚动条滚动。
+        const CONFIG_SIDE_CARD_HEIGHT: f32 = 180.0;
+        const CONFIG_CODE_BLOCK_HEIGHT: f32 = 374.0;
         let code_card = card()
             .w_full()
             .h(px(CONFIG_CODE_BLOCK_HEIGHT))

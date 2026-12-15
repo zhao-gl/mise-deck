@@ -627,7 +627,7 @@ impl AppView {
                             .h(px(44.))
                             .px(px(11.))
                             .rounded(px(10.))
-                            .hover(|s| s.bg(theme::surface_alt()))
+                            .hover(|s| s.bg(theme::hover_surface()))
                             .child(
                                 div()
                                     .font_family(theme::FONT_MONO)

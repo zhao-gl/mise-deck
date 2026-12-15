@@ -582,7 +582,7 @@ impl AppView {
             return;
         }
         mise::clear_cancel();
-        let cancellable = matches!(op, Operation::Install { .. });
+        let cancellable = matches!(op, Operation::Install { .. } | Operation::Upgrade { .. });
         let busy_label = format!("正在{}…", op.title());
         self.busy = Some(busy_label);
         self.busy_cancellable = cancellable;
@@ -612,7 +612,7 @@ impl AppView {
                 view.push_activity(
                     title.clone(),
                     if cancelled {
-                        "已取消安装，未等待命令完成".to_string()
+                        "已取消，未等待命令完成".to_string()
                     } else {
                         detail.clone()
                     },
@@ -643,7 +643,7 @@ impl AppView {
                 if cancelled {
                     view.show_toast(
                         ToastKind::Info,
-                        "已取消安装".to_string(),
+                        "已取消".to_string(),
                         format!("已停止 {title}。"),
                         cx,
                     );
@@ -665,7 +665,11 @@ impl AppView {
         mise::request_cancel();
         self.busy_cancellable = false;
         if let Some(label) = self.busy.as_mut() {
-            *label = "正在取消安装…".to_string();
+            *label = if label.contains("升级") {
+                "正在取消升级…".to_string()
+            } else {
+                "正在取消安装…".to_string()
+            };
         }
         cx.notify();
     }
@@ -992,6 +996,11 @@ impl AppView {
         cancellable: bool,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
+        let cancel_label = if label.contains("升级") {
+            "取消升级"
+        } else {
+            "取消安装"
+        };
         // Anchored bottom-right: the top-right corner belongs to the page
         // header controls (which already swap their refresh glyph for a
         // spinner) and to GPUI Kit notifications.
@@ -1043,7 +1052,7 @@ impl AppView {
                         .on_click(on_click_view(cx, |this, cx| {
                             this.cancel_operation(cx);
                         }))
-                        .child("取消安装"),
+                        .child(cancel_label),
                 )
             })
     }
@@ -1056,20 +1065,7 @@ impl AppView {
             .items_center()
             .justify_center()
             .gap(px(18.))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .size(px(64.))
-                    .rounded(px(20.))
-                    .bg(theme::ink())
-                    .font_family(theme::FONT_DISPLAY)
-                    .font_weight(FontWeight::BLACK)
-                    .text_size(px(34.))
-                    .text_color(theme::lime())
-                    .child("m"),
-            )
+            .child(gpui::img("app-icon.png").size(px(96.)).flex_none())
             .child(
                 div()
                     .text_size(px(18.))

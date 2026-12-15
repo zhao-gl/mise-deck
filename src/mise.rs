@@ -210,11 +210,11 @@ pub fn mise_bin() -> String {
     std::env::var("MISE_BIN").unwrap_or_else(|_| "mise".to_string())
 }
 
-/// Cancellation is only consulted by explicitly cancellable steps (installs),
-/// so a stale request can never abort snapshot/registry reads.
+/// Cancellation is only consulted by explicitly cancellable steps (installs
+/// and upgrades), so a stale request can never abort snapshot/registry reads.
 static CANCEL_REQUESTED: AtomicBool = AtomicBool::new(false);
 const CANCELLED_MARKER: &str = "__mise_deck_cancelled__";
-pub const CANCELLED_DETAIL: &str = "已取消安装";
+pub const CANCELLED_DETAIL: &str = "已取消";
 
 pub fn request_cancel() {
     CANCEL_REQUESTED.store(true, AtomicOrdering::SeqCst);
@@ -1251,7 +1251,7 @@ pub fn execute_operation(op: &Operation) -> OpOutcome {
         }
     }
 
-    let cancellable = matches!(op, Operation::Install { .. });
+    let cancellable = matches!(op, Operation::Install { .. } | Operation::Upgrade { .. });
     for step in &steps {
         let args: Vec<&str> = step.iter().map(String::as_str).collect();
         let result = if cancellable {

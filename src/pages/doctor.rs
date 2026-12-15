@@ -278,6 +278,8 @@ impl AppView {
                     .h(px(46.))
                     .px(px(16.))
                     .bg(rgb(0x121C18))
+                    .rounded_tl(px(18.))
+                    .rounded_tr(px(18.))
                     .border_b_1()
                     .border_color(rgb(0x1E2C27))
                     .child(
@@ -391,7 +393,7 @@ impl AppView {
                                 .size(px(24.))
                                 .rounded(px(7.))
                                 .cursor_pointer()
-                                .hover(|s| s.bg(theme::surface_sunk()))
+                                .hover(|s| s.bg(theme::hover_surface()))
                                 .on_click(on_click_view(cx, move |this, cx| {
                                     this.copy_text(copy_value.clone(), "目录路径", cx);
                                 }))
@@ -485,7 +487,7 @@ impl AppView {
                             .size(px(26.))
                             .rounded(px(7.))
                             .cursor_pointer()
-                            .hover(|s| s.bg(theme::surface_sunk()))
+                            .hover(|s| s.bg(theme::hover_surface()))
                             .on_click(on_click_view(cx, move |this, cx| {
                                 this.copy_text(copy_cmd.clone(), "维护命令", cx);
                             }))
@@ -713,7 +715,7 @@ fn doctor_issue_card(
                         .text_size(px(10.5))
                         .text_color(theme::text_muted())
                         .child(format!(
-                            "… 另有 {} 行，见下方完整输出",
+                            "… 另有 {} 行，见上方 mise doctor 完整输出",
                             issue.detail.len() - max_detail
                         )),
                 );
