@@ -79,6 +79,7 @@ jobs:
         run: bash .github/scripts/gitsync_decide.sh
 
       - name: Mirror GitHub to Gitee
+        id: mirror_gh2gitee
         if: steps.decide.outputs.direction == 'gh2gitee'
         uses: Yikun/hub-mirror-action@master
         with:
@@ -93,6 +94,7 @@ jobs:
           debug: false
 
       - name: Mirror Gitee to GitHub
+        id: mirror_gitee2gh
         if: steps.decide.outputs.direction == 'gitee2gh'
         uses: Yikun/hub-mirror-action@master
         with:
@@ -107,8 +109,32 @@ jobs:
           timeout: '90m'
           debug: false
 
+      - name: Fallback push (branch refs only)
+        if: failure() && (steps.mirror_gh2gitee.outcome == 'failure' || steps.mirror_gitee2gh.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          REPO: ${{ matrix.name }}
+          DIRECTION: ${{ steps.decide.outputs.direction }}
+        run: |
+          set -euo pipefail
+          if [ "$DIRECTION" = "gh2gitee" ]; then
+            src="https://x-access-token:${GH_TOKEN}@github.com/zhao-gl/${REPO}.git"
+            dst="https://zhaogl17:${GITEE_TOKEN}@gitee.com/zhaogl17/${REPO}.git"
+          elif [ "$DIRECTION" = "gitee2gh" ]; then
+            src="https://zhaogl17:${GITEE_TOKEN}@gitee.com/zhaogl17/${REPO}.git"
+            dst="https://x-access-token:${GH_TOKEN}@github.com/zhao-gl/${REPO}.git"
+          else
+            echo "Nothing to fall back for direction=$DIRECTION"
+            exit 0
+          fi
+          rm -rf .fallback.git
+          git clone --mirror "$src" .fallback.git
+          git -c http.postBuffer=524288000 -c http.lowSpeedLimit=0 -c http.lowSpeedTime=600 \
+            --git-dir=.fallback.git push --force "$dst" 'refs/heads/*:refs/heads/*'
+
       - name: Align destination visibility
-        if: steps.decide.outputs.direction == 'gh2gitee' || steps.decide.outputs.direction == 'gitee2gh'
+        if: always() && (steps.decide.outputs.direction == 'gh2gitee' || steps.decide.outputs.direction == 'gitee2gh') && steps.decide.outputs.direction != 'conflict' && steps.decide.outputs.direction != 'error'
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
