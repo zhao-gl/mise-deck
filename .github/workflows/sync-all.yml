@@ -89,6 +89,7 @@ jobs:
           dst_key: ${{ secrets.GITEE_PRIVATE_KEY }}
           dst_token: ${{ secrets.GITEE_TOKEN }}
           force_update: true
+          timeout: '90m'
           debug: false
 
       - name: Mirror Gitee to GitHub
@@ -103,6 +104,7 @@ jobs:
           dst_key: ${{ secrets.GH_PRIVATE_KEY }}
           dst_token: ${{ secrets.GH_TOKEN }}
           force_update: true
+          timeout: '90m'
           debug: false
 
       - name: Align destination visibility
