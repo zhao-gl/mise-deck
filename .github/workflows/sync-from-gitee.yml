@@ -1,0 +1,27 @@
+name: Sync from Gitee
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: gitsync-mise-deck
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mirror Gitee to GitHub
+        uses: Yikun/hub-mirror-action@master
+        with:
+          src: gitee/zhaogl17
+          dst: github/zhao-gl
+          clone_style: https
+          static_list: "mise-deck"
+          src_token: ${{ secrets.GITEE_TOKEN }}
+          dst_key: ${{ secrets.GH_PRIVATE_KEY }}
+          dst_token: ${{ secrets.GH_TOKEN }}
+          force_update: false
+          debug: true
