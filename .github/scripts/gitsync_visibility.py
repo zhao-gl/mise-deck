@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Align destination repository visibility with the source repository after a mirror push."""
+"""Align destination repository settings (visibility, default branch) with the source repo after a mirror push."""
 import json
 import os
 import sys
@@ -60,32 +60,54 @@ def gitee(method, path, params=None, form=None):
 
 def main():
     try:
+        gh_repo = gh("GET", "/repos/%s/%s" % (GH_USER, REPO))
+        gt_repo = gitee("GET", "/repos/%s/%s" % (GITEE_USER, REPO))
+        gh_private = bool(gh_repo.get("private"))
+        gt_private = bool(gt_repo.get("private"))
+        gh_default = gh_repo.get("default_branch")
+        gt_default = gt_repo.get("default_branch")
+
         if DIRECTION == "gh2gitee":
-            src_private = bool(gh("GET", "/repos/%s/%s" % (GH_USER, REPO))["private"])
-            dst = gitee("GET", "/repos/%s/%s" % (GITEE_USER, REPO))
-            dst_private = bool(dst.get("private"))
-            if src_private != dst_private:
+            src_private, dst_private = gh_private, gt_private
+            src_default, dst_default = gh_default, gt_default
+        elif DIRECTION == "gitee2gh":
+            src_private, dst_private = gt_private, gh_private
+            src_default, dst_default = gt_default, gh_default
+        else:
+            print("%s: nothing to do for direction=%s" % (REPO, DIRECTION))
+            return
+
+        # 1) visibility
+        if src_private != dst_private:
+            want = "private" if src_private else "public"
+            if DIRECTION == "gh2gitee":
                 gitee(
                     "PATCH",
                     "/repos/%s/%s" % (GITEE_USER, REPO),
                     form={"name": REPO, "private": "true" if src_private else "false"},
                 )
-                print("%s: Gitee visibility -> %s (aligned with GitHub)" % (REPO, "private" if src_private else "public"))
             else:
-                print("%s: visibility already aligned (%s)" % (REPO, "private" if src_private else "public"))
-        elif DIRECTION == "gitee2gh":
-            src_private = bool(gitee("GET", "/repos/%s/%s" % (GITEE_USER, REPO)).get("private"))
-            dst_private = bool(gh("GET", "/repos/%s/%s" % (GH_USER, REPO))["private"])
-            if src_private != dst_private:
                 gh("PATCH", "/repos/%s/%s" % (GH_USER, REPO), {"private": src_private})
-                print("%s: GitHub visibility -> %s (aligned with Gitee)" % (REPO, "private" if src_private else "public"))
-            else:
-                print("%s: visibility already aligned (%s)" % (REPO, "private" if src_private else "public"))
+            print("%s: visibility %s -> %s (aligned with source)" % (REPO, "private" if dst_private else "public", want))
         else:
-            print("%s: nothing to do for direction=%s" % (REPO, DIRECTION))
+            print("%s: visibility already aligned (%s)" % (REPO, "private" if src_private else "public"))
+
+        # 2) default branch
+        if src_default and dst_default and src_default != dst_default:
+            if DIRECTION == "gh2gitee":
+                gitee(
+                    "PATCH",
+                    "/repos/%s/%s" % (GITEE_USER, REPO),
+                    form={"name": REPO, "default_branch": src_default},
+                )
+            else:
+                gh("PATCH", "/repos/%s/%s" % (GH_USER, REPO), {"default_branch": src_default})
+            print("%s: default branch %s -> %s (aligned with source)" % (REPO, dst_default, src_default))
+        else:
+            print("%s: default branch already aligned (%s)" % (REPO, src_default))
     except ApiError as e:
-        # Visibility alignment is best-effort: do not fail the sync job.
-        print("::warning::%s: 对齐可见性失败（不影响代码同步）：%s" % (REPO, e))
+        # Settings alignment is best-effort: do not fail the sync job.
+        print("::warning::%s: 对齐仓库设置失败（不影响代码同步）：%s" % (REPO, e))
         sys.exit(0)
 
 
