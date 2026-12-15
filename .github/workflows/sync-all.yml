@@ -35,6 +35,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:/n          persist-credentials: false
       - name: Build sync plan
         id: plan
         env:
@@ -54,6 +55,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:/n          persist-credentials: false
 
       - name: Configure git auth
         env:
