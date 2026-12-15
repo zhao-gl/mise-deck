@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Mise Deck app icon">
+  <title>Mise Deck</title>
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024">
+      <stop offset="0" stop-color="#214646"/>
+      <stop offset="0.34" stop-color="#183239"/>
+      <stop offset="0.68" stop-color="#111f29"/>
+      <stop offset="1" stop-color="#0a121a"/>
+    </linearGradient>
+    <radialGradient id="bgGlow" gradientUnits="userSpaceOnUse" cx="300" cy="250" r="620">
+      <stop offset="0" stop-color="#2f7a75" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#1d4a4c" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#0b151d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="discBg" gradientUnits="userSpaceOnUse" cx="455" cy="420" r="330">
+      <stop offset="0" stop-color="#27494c"/>
+      <stop offset="0.5" stop-color="#1a3338"/>
+      <stop offset="1" stop-color="#0f2027"/>
+    </radialGradient>
+    <linearGradient id="ring" gradientUnits="userSpaceOnUse" x1="330" y1="250" x2="740" y2="800">
+      <stop offset="0" stop-color="#f7f8fa"/>
+      <stop offset="0.2" stop-color="#e2e3e8"/>
+      <stop offset="0.45" stop-color="#c9cad0"/>
+      <stop offset="0.68" stop-color="#a9acb3"/>
+      <stop offset="0.86" stop-color="#8b8f97"/>
+      <stop offset="1" stop-color="#b4b7be"/>
+    </linearGradient>
+    <linearGradient id="silver" gradientUnits="userSpaceOnUse" x1="370" y1="280" x2="690" y2="700">
+      <stop offset="0" stop-color="#f6f7f9"/>
+      <stop offset="0.32" stop-color="#e0e1e6"/>
+      <stop offset="0.68" stop-color="#c2c4cb"/>
+      <stop offset="1" stop-color="#a2a6ae"/>
+    </linearGradient>
+    <linearGradient id="silverPlate" gradientUnits="userSpaceOnUse" x1="400" y1="660" x2="640" y2="760">
+      <stop offset="0" stop-color="#f2f3f5"/>
+      <stop offset="0.4" stop-color="#dadce1"/>
+      <stop offset="0.78" stop-color="#babdc4"/>
+      <stop offset="1" stop-color="#9da1a9"/>
+    </linearGradient>
+    <linearGradient id="sideDark" gradientUnits="userSpaceOnUse" x1="260" y1="520" x2="330" y2="650">
+      <stop offset="0" stop-color="#35595c"/>
+      <stop offset="1" stop-color="#213c41"/>
+    </linearGradient>
+    <linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="380" y1="392" x2="600" y2="643">
+      <stop offset="0" stop-color="#6ad6c2"/>
+      <stop offset="0.45" stop-color="#58c8b4"/>
+      <stop offset="1" stop-color="#45b09c"/>
+    </linearGradient>
+    <linearGradient id="orange" gradientUnits="userSpaceOnUse" x1="410" y1="360" x2="614" y2="424">
+      <stop offset="0" stop-color="#ffb04a"/>
+      <stop offset="0.5" stop-color="#f7962a"/>
+      <stop offset="1" stop-color="#ea7a10"/>
+    </linearGradient>
+    <linearGradient id="handleSteel" gradientUnits="userSpaceOnUse" x1="836" y1="266" x2="700" y2="424">
+      <stop offset="0" stop-color="#fafbfc"/>
+      <stop offset="0.3" stop-color="#e3e5e9"/>
+      <stop offset="0.62" stop-color="#c8cbd1"/>
+      <stop offset="1" stop-color="#a9adb5"/>
+    </linearGradient>
+    <linearGradient id="bladeSteel" gradientUnits="userSpaceOnUse" x1="680" y1="410" x2="610" y2="552">
+      <stop offset="0" stop-color="#f7f8fa"/>
+      <stop offset="0.35" stop-color="#dee0e5"/>
+      <stop offset="0.72" stop-color="#c0c3ca"/>
+      <stop offset="1" stop-color="#a2a6ae"/>
+    </linearGradient>
+    <linearGradient id="knifeDark" gradientUnits="userSpaceOnUse" x1="600" y1="420" x2="760" y2="560">
+      <stop offset="0" stop-color="#0d1e22"/>
+      <stop offset="1" stop-color="#09171b"/>
+    </linearGradient>
+    <filter id="ringShadow" x="-12%" y="-12%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#020d0e" flood-opacity="0.55"/>
+    </filter>
+    <filter id="knifeShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="1" dy="6" stdDeviation="5" flood-color="#020c0e" flood-opacity="0.55"/>
+    </filter>
+    <filter id="plateShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#041214" flood-opacity="0.5"/>
+    </filter>
+    <clipPath id="discClip">
+      <circle cx="519.5" cy="519.5" r="245"/>
+    </clipPath>
+  </defs>
+
+  <!-- rounded-square tile -->
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#bgGlow)"/>
+  <rect x="3" y="3" width="1018" height="1018" rx="221" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="6"/>
+
+  <g transform="translate(512 512) scale(1.22) translate(-538.5 -519.25)">
+    <!-- outer metallic ring -->
+    <circle cx="519.5" cy="519.5" r="278.5" fill="url(#ring)" stroke="#0b1c1f" stroke-width="4" filter="url(#ringShadow)"/>
+    <circle cx="519.5" cy="519.5" r="273" fill="none" stroke="#ffffff" stroke-opacity="0.36" stroke-width="2.4"/>
+    <circle cx="519.5" cy="519.5" r="261.5" fill="none" stroke="#4f5963" stroke-opacity="0.55" stroke-width="2"/>
+
+    <!-- dark bezel gap + inner disc -->
+    <circle cx="519.5" cy="519.5" r="257.8" fill="#0c1e23"/>
+    <g clip-path="url(#discClip)">
+      <circle cx="519.5" cy="519.5" r="246" fill="url(#discBg)"/>
+
+      <!-- recessed frame behind the m -->
+      <rect x="318" y="380" width="396" height="284" rx="30" fill="#14292e" stroke="#09181c" stroke-width="10"/>
+
+      <!-- left dark side plate -->
+      <rect x="248" y="512" width="86" height="138" rx="18" fill="url(#sideDark)" stroke="#09181c" stroke-width="9"/>
+      <!-- right silver side plate -->
+      <rect x="697" y="512" width="72" height="138" rx="16" fill="url(#silverPlate)" stroke="#0a1a1e" stroke-width="9"/>
+
+      <!-- top silver cap -->
+      <path d="M 347 347 A 244 244 0 0 1 692 347 Q 519.5 368 347 347 Z"
+            fill="url(#silver)" stroke="#0b1c20" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M 365 342 A 228 228 0 0 1 672 338" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+
+      <!-- silver wedge peeking between the two arches of the m -->
+      <path d="M 462 406 Q 494 362 516 350 Q 538 362 570 406 Q 542 422 516 442 Q 490 422 462 406 Z" fill="url(#silver)"/>
+
+      <!-- bottom silver plate -->
+      <path d="M 342 657.5 L 697 657.5 Q 708.5 657.5 707.5 669 A 240 240 0 0 1 331.5 669 Q 330.5 657.5 342 657.5 Z"
+            fill="url(#silverPlate)" stroke="#0b1c20" stroke-width="9" stroke-linejoin="round" filter="url(#plateShadow)"/>
+      <!-- lowercase m -->
+      <path fill-rule="evenodd" fill="url(#mint)" stroke="#0c2024" stroke-width="5" stroke-linejoin="round"
+            d="M 346.5 631
+               Q 346.5 643 358.5 643
+               L 394 643
+               Q 405.5 643 405.5 631
+               L 405.5 474
+               C 405.5 441 422 430 447.5 430
+               C 473 430 488.5 443 488.5 474
+               L 488.5 631
+               Q 488.5 643 500 643
+               L 526 643
+               Q 537.5 643 537.5 631
+               L 537.5 474
+               C 537.5 446 556 433 579 433
+               C 602 433 622.5 447 622.5 474
+               L 622.5 631
+               Q 622.5 643 634 643
+               L 672 643
+               Q 684 643 684 631
+               L 684 462
+               C 684 428 636 391 574 391
+               C 548 391 526 407 516.5 434
+               C 507 407 484 391 457 391
+               C 432 391 407 402 405.5 438
+               L 405.5 406
+               Q 405.5 392.5 391.5 392.5
+               L 358.5 392.5
+               Q 346.5 392.5 346.5 406
+               Z"/>
+      <!-- soft inner glow on the m -->
+      <path fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="3" stroke-linecap="round"
+            d="M 356 404 Q 356 401 360 401 L 389 401"/>
+
+      <!-- orange arc -->
+      <path d="M 409.5 421 A 113 113 0 0 1 613.5 421" fill="none" stroke="#0c2025" stroke-width="27" stroke-linecap="round"/>
+      <path d="M 409.5 421 A 113 113 0 0 1 613.5 421" fill="none" stroke="url(#orange)" stroke-width="15.5" stroke-linecap="round"/>
+      <path d="M 424 401 A 113 113 0 0 1 520 356" fill="none" stroke="#ffe3b0" stroke-opacity="0.55" stroke-width="2.6" stroke-linecap="round"/>
+
+      <!-- inner rim shadow -->
+      <circle cx="519.5" cy="519.5" r="243.5" fill="none" stroke="#08171b" stroke-opacity="0.55" stroke-width="7"/>
+    </g>
+
+    <!-- palette knife: handle + blade (autotraced silhouettes) -->
+    <g filter="url(#knifeShadow)" stroke="#0c1c20" stroke-width="10" stroke-linejoin="round" paint-order="stroke">
+      <path fill="url(#handleSteel)"
+            d="M 809 266 L 816 266.5 L 822.5 269 L 827.5 272.5 L 832.5 278.5 L 835 283.5 L 836 287.5 L 836 296.5 L 834.5 302 L 832 307 L 825 315.5 L 768 375.5 L 733 411 L 724.5 421.5 L 720 431.5 L 691.5 406 L 698 400 L 709 392.5 L 716.5 384.5 L 739.5 348.5 L 787 278.5 L 793 272.5 L 797.5 269.5 L 805 266.5 Z"/>
+      <path fill="url(#bladeSteel)"
+            d="M 684.5 413 L 719.5 444.5 L 722.5 449 L 722.5 454 L 721.5 456 L 692.5 487 L 670 509 L 654 522.5 L 639 533 L 623.5 541.5 L 604 548.5 L 589.5 551 L 584 551 L 580.5 549.5 L 577.5 545 L 578.5 540.5 L 659.5 442 Z"/>
+    </g>
+    <!-- handle hole -->
+    <circle cx="810.8" cy="292" r="11.2" fill="#0b181e" stroke="#e7e9ed" stroke-opacity="0.5" stroke-width="1.6"/>
+    <!-- specular glints -->
+    <path d="M 805 274 L 743 350" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M 663 452 L 590 537" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M 708 436 L 685 464" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>
