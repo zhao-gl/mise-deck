@@ -1,0 +1,130 @@
+name: Sync all repos
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      repos:
+        description: 'Only sync these repos (comma separated, empty = all)'
+        required: false
+        default: ''
+      direction:
+        description: 'auto | gh2gitee | gitee2gh'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - gh2gitee
+          - gitee2gh
+
+concurrency:
+  group: gitsync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build sync plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          INPUT_REPOS: ${{ inputs.repos }}
+        run: python3 .github/scripts/gitsync_plan.py
+
+  sync:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure git auth
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          git config --global --add url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          git config --global --add url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "git@github.com:"
+          git config --global --add url."https://zhaogl17:${GITEE_TOKEN}@gitee.com/".insteadOf "https://gitee.com/"
+          git config --global --add url."https://zhaogl17:${GITEE_TOKEN}@gitee.com/".insteadOf "git@gitee.com:"
+
+      - name: Decide sync direction
+        id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          REPO: ${{ matrix.name }}
+          FORCE_DIRECTION: ${{ inputs.direction || 'auto' }}
+        run: bash .github/scripts/gitsync_decide.sh
+
+      - name: Mirror GitHub to Gitee
+        if: steps.decide.outputs.direction == 'gh2gitee'
+        uses: Yikun/hub-mirror-action@master
+        with:
+          src: github/zhao-gl
+          dst: gitee/zhaogl17
+          clone_style: https
+          static_list: ${{ matrix.name }}
+          dst_key: ${{ secrets.GITEE_PRIVATE_KEY }}
+          dst_token: ${{ secrets.GITEE_TOKEN }}
+          force_update: true
+          debug: false
+
+      - name: Mirror Gitee to GitHub
+        if: steps.decide.outputs.direction == 'gitee2gh'
+        uses: Yikun/hub-mirror-action@master
+        with:
+          src: gitee/zhaogl17
+          dst: github/zhao-gl
+          clone_style: https
+          static_list: ${{ matrix.name }}
+          src_token: ${{ secrets.GITEE_TOKEN }}
+          dst_key: ${{ secrets.GH_PRIVATE_KEY }}
+          dst_token: ${{ secrets.GH_TOKEN }}
+          force_update: true
+          debug: false
+
+      - name: Align destination visibility
+        if: steps.decide.outputs.direction == 'gh2gitee' || steps.decide.outputs.direction == 'gitee2gh'
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          REPO: ${{ matrix.name }}
+          DIRECTION: ${{ steps.decide.outputs.direction }}
+        run: python3 .github/scripts/gitsync_visibility.py
+
+      - name: Report
+        if: always()
+        env:
+          REPO: ${{ matrix.name }}
+          DIRECTION: ${{ steps.decide.outputs.direction }}
+          REASON: ${{ steps.decide.outputs.reason }}
+        run: |
+          echo "### \`$REPO\`: $DIRECTION" >> "$GITHUB_STEP_SUMMARY"
+          echo "- $REASON" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail on conflict or error
+        if: steps.decide.outputs.direction == 'conflict' || steps.decide.outputs.direction == 'error'
+        env:
+          REPO: ${{ matrix.name }}
+          REASON: ${{ steps.decide.outputs.reason }}
+        run: |
+          echo "::error::$REPO: $REASON"
+          exit 1

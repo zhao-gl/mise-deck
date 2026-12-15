@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: gitsync-mise-deck
+  group: gitsync
   cancel-in-progress: false
 
 jobs:
